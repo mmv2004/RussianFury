@@ -1,0 +1,58 @@
+{% extends 'base/base.html' %}
+
+{% block title %}VK Shop - Заказ товаров из-за рубежа{% endblock %}
+
+{% block content %}
+<div class="jumbotron bg-light rounded-lg p-5 mb-5">
+    <h1 class="display-4">Добро пожаловать в VK Shop!</h1>
+    <p class="lead">Заказывайте товары из-за рубежа с доставкой в Россию</p>
+    <a class="btn btn-primary btn-lg" href="{% url 'catalog' %}" role="button">Перейти в каталог</a>
+</div>
+
+{% if featured_products %}
+    <h2 class="mb-4">Популярные товары</h2>
+    <div class="row">
+        {% for product in featured_products %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" loading="lazy">
+                    {% else %}
+                        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <span class="text-muted">Нет изображения</span>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="card-body">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text text-muted">{{ product.category.name }}</p>
+                        <div class="mb-2">
+                            <span class="badge bg-success fs-6">{{ product.rub_price }} ₽</span>
+                        </div>
+                        <a href="{% url 'product_detail' product.id %}" class="btn btn-sm btn-primary">
+                            Подробнее
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<hr class="my-5">
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <h5>🌍 Из-за рубежа</h5>
+        <p>Товары из США, Европы и Азии</p>
+    </div>
+    <div class="col-md-4 mb-3">
+        <h5>🚚 Доставка</h5>
+        <p>Быстрая и надёжная доставка в России</p>
+    </div>
+    <div class="col-md-4 mb-3">
+        <h5>💳 Платежи</h5>
+        <p>Безопасная оплата через VK Pay</p>
+    </div>
+</div>
+{% endblock %}

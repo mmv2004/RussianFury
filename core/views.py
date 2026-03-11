@@ -1,3 +1,7 @@
-from django.shortcuts import render
+from django.http import JsonResponse
+from .models import ExchangeRate
 
-# Create your views here.
+
+def exchange_rates_api(request):
+    rates = ExchangeRate.objects.all().values('currency', 'rate', 'markup_percent')
+    return JsonResponse(list(rates), safe=False)

@@ -1,0 +1,45 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Мои заказы - VK Shop{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Мои заказы</h1>
+
+{% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+{% elif orders %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Дата</th>
+                    <th>Статус</th>
+                    <th>Сумма</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td>#{{ order.id }}</td>
+                        <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ order.get_status_display }}</span>
+                        </td>
+                        <td>{{ order.total }} ₽</td>
+                        <td>
+                            <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-primary">
+                                Подробнее
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info">У вас нет заказов</div>
+    <a href="{% url 'catalog' %}" class="btn btn-primary">В каталог</a>
+{% endif %}
+{% endblock %}

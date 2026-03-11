@@ -1,0 +1,107 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Заказ #{{ order.id }} - VK Shop{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Заказ #{{ order.id }}</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header">Статус заказа</div>
+            <div class="card-body">
+                <span class="badge bg-info fs-6">{{ order.get_status_display }}</span>
+                <p class="mt-2 mb-0">Создан: {{ order.created_at|date:"d.m.Y H:i" }}</p>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">Товары</div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Товар</th>
+                            <th>Цена</th>
+                            <th>Кол-во</th>
+                            <th>Сумма</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                            <tr>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.price_at_order }} ₽</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ item.subtotal }} ₽</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">История статусов</div>
+            <div class="card-body">
+                {% for entry in status_history %}
+                    <div class="mb-2">
+                        <small>{{ entry.timestamp|date:"d.m.Y H:i" }}</small>
+                        <strong>{{ entry.old_status }} → {{ entry.new_status }}</strong>
+                        {% if entry.admin_user %}
+                            <br><small class="text-muted">{{ entry.admin_user.vk_user.full_name }}</small>
+                        {% endif %}
+                        {% if entry.comment %}
+                            <br><small>{{ entry.comment }}</small>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <p class="text-muted">История отсутствует</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">Информация о доставке</div>
+            <div class="card-body">
+                <p><strong>{{ order.recipient_name }}</strong></p>
+                <p>{{ order.recipient_address }}<br>{{ order.recipient_city }}, {{ order.recipient_postal_code }}</p>
+                <p>Телефон: {{ order.recipient_phone }}</p>
+                
+                {% if order.tracking_number %}
+                    <hr>
+                    <p><strong>Трек-номер:</strong> {{ order.tracking_number }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Сумма</div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Товары:</span>
+                    <span>{{ order.subtotal }} ₽</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Доставка:</span>
+                    <span>{{ order.delivery_cost }} ₽</span>
+                </div>
+                {% if order.duty_estimated %}
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Пошлина:</span>
+                        <span>{{ order.duty_estimated }} ₽</span>
+                    </div>
+                {% endif %}
+                <div class="border-top pt-2">
+                    <div class="d-flex justify-content-between">
+                        <strong>Итого:</strong>
+                        <strong>{{ order.total }} ₽</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

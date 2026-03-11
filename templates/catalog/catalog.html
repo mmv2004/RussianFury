@@ -1,0 +1,91 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Каталог - VK Shop{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Каталог товаров</h1>
+
+<div class="row">
+    <div class="col-md-3">
+        <h5>Фильтры</h5>
+        <form method="get">
+            <div class="mb-3">
+                <label>Категория</label>
+                <select name="category" class="form-select">
+                    <option value="">Все</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}">{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label>Поставщик</label>
+                <select name="supplier" class="form-select">
+                    <option value="">Все</option>
+                    {% for sup in suppliers %}
+                        <option value="{{ sup.id }}">{{ sup.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label>Цена от</label>
+                <input type="number" name="min_price" class="form-control" placeholder="0">
+            </div>
+            
+            <div class="mb-3">
+                <label>Цена до</label>
+                <input type="number" name="max_price" class="form-control" placeholder="999999">
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100">Применить</button>
+        </form>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="row">
+            {% for product in products %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" loading="lazy">
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <span class="text-muted">Нет изображения</span>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="card-body">
+                            <h5 class="card-title">{{ product.name }}</h5>
+                            <p class="card-text text-muted small">{{ product.category.name }}</p>
+                            <p class="card-text">{{ product.description|truncatewords:10 }}</p>
+                            
+                            <div class="mb-2">
+                                <span class="badge bg-primary">{{ product.rub_price }} ₽</span>
+                                {% if product.supplier_currency %}
+                                    <small class="text-muted">≈ {{ product.supplier_price }} {{ product.supplier_currency }}</small>
+                                {% endif %}
+                            </div>
+                            
+                            <a href="{% url 'product_detail' product.id %}" class="btn btn-sm btn-outline-primary">
+                                Подробнее
+                            </a>
+                            
+                            <form method="post" action="{% url 'add_to_cart' product.id %}" class="mt-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-sm btn-success w-100">В корзину</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">Товары не найдены</div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

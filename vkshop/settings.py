@@ -49,6 +49,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'django.template.context_processors.media',
+                'core.context_processors.vk_settings',
             ],
         },
     },
@@ -107,3 +108,14 @@ EXCHANGE_RATE_EUR = config('EXCHANGE_RATE_EUR', default=110.0, cast=float)
 SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 SECURE_SSL_REDIRECT = False
+
+# Разрешаем загрузку в iframe VK (нужно для Mini App)
+X_FRAME_OPTIONS = 'ALLOWALL'
+
+# Доверяем CSRF запросам из VK (для VK Bridge fetch запросов)
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.vk.com',
+    'https://*.vk-apps.com',
+    'https://*.replit.dev',
+    'http://localhost:8000',
+]

@@ -1,10 +1,11 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_http_methods
+from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from datetime import datetime, timedelta
 from .models import Order, OrderItem, CartSession, CartItem
 from catalog.models import Product, Tariff
-from accounts.models import VKUser
+from accounts.models import VKUser, OrderStatusHistory
 from core.models import Settings, ExchangeRate
 from decimal import Decimal
 import json
@@ -178,6 +179,41 @@ def order_detail(request, order_id):
         'items': items,
         'status_history': status_history,
     })
+
+
+@require_http_methods(["POST"])
+def payment_success(request):
+    """
+    VK Pay колбек — вызывается после успешной оплаты через VK Bridge.
+    Меняем статус заказа с 'new' на 'paid'.
+    """
+    try:
+        data = json.loads(request.body)
+        order_id = data.get('order_id')
+        status = data.get('status')
+
+        if not order_id:
+            return JsonResponse({'success': False, 'error': 'order_id required'}, status=400)
+
+        order = get_object_or_404(Order, id=order_id)
+
+        if status == 'paid' and order.status == 'new':
+            old_status = order.status
+            order.status = 'paid'
+            order.save()
+
+            # Логируем смену статуса
+            OrderStatusHistory.objects.create(
+                order=order,
+                old_status=old_status,
+                new_status='paid',
+                comment='Оплачен через VK Pay',
+            )
+
+        return JsonResponse({'success': True, 'order_status': order.status})
+
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=400)
 
 
 def my_orders(request):

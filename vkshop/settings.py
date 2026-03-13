@@ -33,7 +33,7 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # XFrameOptionsMiddleware убран — VK Mini App грузится внутри iframe vk.com
 ]
 
 ROOT_URLCONF = 'vkshop.urls'
@@ -109,13 +109,11 @@ SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 SECURE_SSL_REDIRECT = False
 
-# Разрешаем загрузку в iframe VK (нужно для Mini App)
-X_FRAME_OPTIONS = 'ALLOWALL'
-
 # Доверяем CSRF запросам из VK (для VK Bridge fetch запросов)
 CSRF_TRUSTED_ORIGINS = [
     'https://*.vk.com',
     'https://*.vk-apps.com',
+    'https://*.ngrok-free.app',
     'https://*.replit.dev',
     'http://localhost:8000',
 ]

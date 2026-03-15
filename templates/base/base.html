@@ -293,10 +293,18 @@
                     var nameTop = document.getElementById('vk-user-name-top');
                     if (nameTop) nameTop.textContent = resp.name;
 
-                    // Если страница показывает ошибку авторизации — перезагрузить
+                    // Перезагрузить страницу с ошибкой авторизации — но только ОДИН раз
                     var authErr = document.querySelector('[data-auth-error]');
+                    var reloadKey = 'auth_reloaded_' + location.pathname;
                     if (authErr) {
-                        setTimeout(function() { location.reload(); }, 300);
+                        if (!sessionStorage.getItem(reloadKey)) {
+                            sessionStorage.setItem(reloadKey, '1');
+                            setTimeout(function() { location.reload(); }, 400);
+                        }
+                        // Второй раз — не перезагружаем, ждём пока исправится cookie
+                    } else {
+                        // Авторизация успешна — сбрасываем флаг
+                        sessionStorage.removeItem(reloadKey);
                     }
                 }
             })

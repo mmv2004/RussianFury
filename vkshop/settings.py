@@ -105,9 +105,14 @@ BEQUEST_DUTY_RATE = config('BEQUEST_DUTY_RATE', default=0.20, cast=float)
 EXCHANGE_RATE_USD = config('EXCHANGE_RATE_USD', default=100.0, cast=float)
 EXCHANGE_RATE_EUR = config('EXCHANGE_RATE_EUR', default=110.0, cast=float)
 
-SESSION_COOKIE_SECURE = False
-CSRF_COOKIE_SECURE = False
+# SameSite=None нужен чтобы браузер слал cookie внутри iframe VK
+SESSION_COOKIE_SAMESITE = 'None'
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SAMESITE = 'None'
+CSRF_COOKIE_SECURE = True
 SECURE_SSL_REDIRECT = False
+# ngrok проксирует HTTPS → Django видит его как HTTP
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Доверяем CSRF запросам из VK (для VK Bridge fetch запросов)
 CSRF_TRUSTED_ORIGINS = [

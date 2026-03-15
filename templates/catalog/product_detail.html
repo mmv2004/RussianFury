@@ -1,71 +1,87 @@
 {% extends 'base/base.html' %}
-
-{% block title %}{{ product.name }} - VK Shop{% endblock %}
+{% block title %}{{ product.name }} — VK Shop{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-md-6">
-        {% if product.image %}
-            <img src="{{ product.image.url }}" class="img-fluid" alt="{{ product.name }}">
-        {% else %}
-            <div class="bg-light d-flex align-items-center justify-content-center" style="height: 400px;">
-                <span class="text-muted">Нет изображения</span>
+<a href="{% url 'catalog' %}" class="d-flex align-items-center gap-1 mb-3 text-decoration-none text-vk" style="font-size:14px; font-weight:500;">
+    <i class="bi bi-chevron-left"></i> Назад в каталог
+</a>
+
+<!-- Фото -->
+{% if product.image %}
+    <div class="vk-card mb-3">
+        <img src="{{ product.image.url }}" class="w-100" alt="{{ product.name }}"
+             style="max-height:300px; object-fit:cover; border-radius:16px;">
+    </div>
+{% else %}
+    <div class="vk-card mb-3 product-img-placeholder" style="height:200px; border-radius:16px;">
+        <i class="bi bi-box" style="font-size:56px; opacity:.3;"></i>
+    </div>
+{% endif %}
+
+<!-- Основная информация -->
+<div class="vk-card mb-3">
+    <div class="card-body">
+        <div class="mb-1">
+            <span style="font-size:12px; color:#99a2ad; font-weight:500;">{{ product.category.name }}</span>
+            {% if product.supplier %}
+                <span style="font-size:12px; color:#99a2ad;"> · {{ product.supplier.name }}</span>
+            {% endif %}
+        </div>
+        <h1 style="font-size:18px; font-weight:700; margin-bottom:10px;">{{ product.name }}</h1>
+        <div class="price-tag mb-1">{{ product.rub_price }} ₽</div>
+        {% if product.supplier_currency %}
+            <div style="font-size:12px; color:#99a2ad;">
+                ≈ {{ product.supplier_price }} {{ product.supplier_currency }} + доставка
             </div>
         {% endif %}
     </div>
+</div>
 
-    <div class="col-md-6">
-        <h1>{{ product.name }}</h1>
-        
-        <div class="mb-3">
-            <span class="badge bg-primary">{{ product.category.name }}</span>
-            {% if product.supplier %}
-                <span class="badge bg-secondary">{{ product.supplier.name }}</span>
-            {% endif %}
-        </div>
-
-        <div class="mb-4">
-            <h3 class="text-success">{{ product.rub_price }} ₽</h3>
-            {% if product.supplier_currency %}
-                <small class="text-muted">Оригинальная цена: ≈ {{ product.supplier_price }} {{ product.supplier_currency }}</small>
-            {% endif %}
-        </div>
-
-        <div class="mb-4">
-            <h5>Описание</h5>
-            <p>{{ product.description }}</p>
-        </div>
-
-        <div class="mb-4">
-            <h5>Характеристики</h5>
-            <table class="table table-sm">
-                <tr>
-                    <td>Вес:</td>
-                    <td>{{ product.weight_kg }} кг</td>
-                </tr>
-                {% if product.width_cm %}
-                    <tr>
-                        <td>Размеры:</td>
-                        <td>{{ product.width_cm }} x {{ product.height_cm }} x {{ product.depth_cm }} см</td>
-                    </tr>
-                {% endif %}
-            </table>
-        </div>
-
-        <form method="post" action="{% url 'add_to_cart' product.id %}">
-            {% csrf_token %}
-            <div class="mb-3">
-                <label class="form-label">Количество</label>
-                <input type="number" name="quantity" class="form-control" value="1" min="1" max="100" style="width: 100px;">
-            </div>
-            <button type="submit" class="btn btn-success btn-lg">
-                Добавить в корзину
-            </button>
-        </form>
-
-        <a href="{% url 'catalog' %}" class="btn btn-outline-primary mt-3">
-            Вернуться в каталог
-        </a>
+<!-- Описание -->
+{% if product.description %}
+<div class="vk-card mb-3">
+    <div class="card-header">Описание</div>
+    <div class="card-body">
+        <p style="font-size:14px; line-height:1.6; color:#444; margin:0;">{{ product.description }}</p>
     </div>
 </div>
+{% endif %}
+
+<!-- Характеристики -->
+<div class="vk-card mb-4">
+    <div class="card-header">Характеристики</div>
+    <div class="card-body p-0">
+        <table class="table table-sm mb-0" style="font-size:14px;">
+            <tr>
+                <td class="ps-3 py-2 text-muted" style="width:40%;">Вес</td>
+                <td class="py-2">{{ product.weight_kg }} кг</td>
+            </tr>
+            {% if product.width_cm %}
+            <tr>
+                <td class="ps-3 py-2 text-muted">Размеры</td>
+                <td class="py-2">{{ product.width_cm }} × {{ product.height_cm }} × {{ product.depth_cm }} см</td>
+            </tr>
+            {% endif %}
+            {% if product.supplier %}
+            <tr>
+                <td class="ps-3 py-2 text-muted">Поставщик</td>
+                <td class="py-2">{{ product.supplier.name }} ({{ product.supplier.country }})</td>
+            </tr>
+            {% endif %}
+        </table>
+    </div>
+</div>
+
+<!-- Кнопка добавления -->
+<form method="post" action="{% url 'add_to_cart' product.id %}">
+    {% csrf_token %}
+    <div class="d-flex align-items-center gap-3 mb-3">
+        <label style="font-size:14px; font-weight:500; white-space:nowrap;">Количество:</label>
+        <input type="number" name="quantity" class="form-control" value="1" min="1" max="100"
+               style="width:80px; text-align:center;">
+    </div>
+    <button type="submit" class="btn-vk">
+        <i class="bi bi-bag-plus me-2"></i>Добавить в корзину
+    </button>
+</form>
 {% endblock %}

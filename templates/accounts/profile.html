@@ -1,41 +1,73 @@
 {% extends 'base/base.html' %}
-
-{% block title %}Мой профиль - VK Shop{% endblock %}
+{% block title %}Профиль — VK Shop{% endblock %}
 
 {% block content %}
-<h1 class="mb-4">Мой профиль</h1>
+<h1 class="fw-bold mb-3" style="font-size:20px;">Профиль</h1>
 
 {% if error %}
-    <div class="alert alert-danger">{{ error }}</div>
+    <div class="text-center py-5" data-auth-error>
+        <i class="bi bi-person-lock" style="font-size:56px; opacity:.3; display:block; margin-bottom:16px;"></i>
+        <p style="color:#99a2ad; font-size:15px;">{{ error }}</p>
+        <p style="font-size:13px; color:#bbb;">Откройте приложение через ВКонтакте</p>
+    </div>
 {% elif user %}
-    <div class="row">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title">Личные данные</h5>
-                    <form method="post">
-                        {% csrf_token %}
-                        <div class="mb-3">
-                            <label class="form-label">ФИО</label>
-                            <input type="text" class="form-control" value="{{ user.full_name }}" readonly>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Телефон</label>
-                            <input type="tel" name="phone" class="form-control" value="{{ user.phone }}">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Город</label>
-                            <input type="text" name="city" class="form-control" value="{{ user.city }}">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Адрес</label>
-                            <textarea name="address" class="form-control" rows="3">{{ user.address }}</textarea>
-                        </div>
-                        <button type="submit" class="btn btn-primary">Сохранить</button>
-                    </form>
+    <!-- Аватар и имя -->
+    <div class="vk-card mb-3">
+        <div class="card-body d-flex align-items-center gap-3 p-4">
+            {% if user.avatar_url %}
+                <img src="{{ user.avatar_url }}" alt="{{ user.full_name }}"
+                     style="width:60px; height:60px; border-radius:50%; object-fit:cover; flex-shrink:0;">
+            {% else %}
+                <div style="width:60px; height:60px; border-radius:50%; background:#d5dde8;
+                            display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <i class="bi bi-person" style="font-size:28px; color:#99a2ad;"></i>
                 </div>
+            {% endif %}
+            <div>
+                <div style="font-size:18px; font-weight:700;">{{ user.full_name }}</div>
+                <div style="font-size:13px; color:#99a2ad;">VK ID: {{ user.vk_id }}</div>
             </div>
         </div>
+    </div>
+
+    {% if message %}
+        <div class="alert alert-success mb-3">
+            <i class="bi bi-check-circle me-2"></i>{{ message }}
+        </div>
+    {% endif %}
+
+    <!-- Форма -->
+    <div class="vk-card">
+        <div class="card-header">Контактные данные</div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Телефон</label>
+                    <input type="tel" name="phone" class="form-control" value="{{ user.phone }}"
+                           placeholder="+7 (___) ___-__-__">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Город</label>
+                    <input type="text" name="city" class="form-control" value="{{ user.city }}"
+                           placeholder="Москва">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Адрес доставки</label>
+                    <textarea name="address" class="form-control" rows="3"
+                              placeholder="ул. Ленина, д.1, кв.1">{{ user.address }}</textarea>
+                </div>
+                <button type="submit" class="btn-vk">
+                    <i class="bi bi-check-lg me-2"></i>Сохранить
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a href="/accounts/logout/" class="btn btn-vk-outline w-100" style="display:block; text-align:center; text-decoration:none; padding:10px;">
+            <i class="bi bi-box-arrow-right me-2"></i>Выйти
+        </a>
     </div>
 {% endif %}
 {% endblock %}

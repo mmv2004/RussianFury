@@ -1,59 +1,56 @@
 {% extends 'base/base.html' %}
-
-{% block title %}Корзина - VK Shop{% endblock %}
+{% block title %}Корзина — VK Shop{% endblock %}
 
 {% block content %}
-<h1 class="mb-4">Корзина</h1>
+<h1 class="fw-bold mb-3" style="font-size:20px;">Корзина</h1>
 
 {% if products %}
-    <div class="table-responsive mb-4">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Товар</th>
-                    <th>Цена</th>
-                    <th>Количество</th>
-                    <th>Сумма</th>
-                    <th>Действие</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in products %}
-                    <tr>
-                        <td>
-                            <a href="{% url 'product_detail' item.product.id %}">{{ item.product.name }}</a>
-                        </td>
-                        <td>{{ item.product.rub_price }} ₽</td>
-                        <td>{{ item.quantity }}</td>
-                        <td><strong>{{ item.subtotal }} ₽</strong></td>
-                        <td>
-                            <a href="{% url 'remove_from_cart' item.product.id %}" class="btn btn-sm btn-danger">
-                                Удалить
-                            </a>
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-    <div class="row">
-        <div class="col-md-4 offset-md-8">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title">Итого</h5>
-                    <p class="mb-3">
-                        <strong class="fs-4">{{ total }} ₽</strong>
-                    </p>
-                    <a href="{% url 'checkout' %}" class="btn btn-success w-100">
-                        Оформить заказ
-                    </a>
+    {% for item in products %}
+    <div class="vk-card">
+        <div class="card-body d-flex align-items-center gap-3 p-3">
+            {% if item.product.image %}
+                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}"
+                     style="width:64px; height:64px; object-fit:cover; border-radius:10px; flex-shrink:0;">
+            {% else %}
+                <div class="product-img-placeholder" style="width:64px; height:64px; border-radius:10px; flex-shrink:0;">
+                    <i class="bi bi-box" style="font-size:24px; opacity:.4;"></i>
                 </div>
+            {% endif %}
+            <div style="flex:1; min-width:0;">
+                <p class="mb-1" style="font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    {{ item.product.name }}
+                </p>
+                <div style="font-size:13px; color:#99a2ad;">{{ item.quantity }} шт. × {{ item.product.rub_price }} ₽</div>
+                <div class="price-tag-sm mt-1">{{ item.subtotal }} ₽</div>
             </div>
+            <a href="{% url 'remove_from_cart' item.product.id %}"
+               class="btn btn-danger btn-sm" style="flex-shrink:0; border-radius:8px; font-size:12px;">
+                <i class="bi bi-trash"></i>
+            </a>
         </div>
     </div>
+    {% endfor %}
+
+    <div class="vk-card mt-2">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span style="font-size:15px; font-weight:500;">Итого</span>
+                <span class="price-tag">{{ total }} ₽</span>
+            </div>
+            <a href="{% url 'checkout' %}" class="btn-vk d-block text-center text-decoration-none"
+               style="padding:12px; border-radius:10px; background:#2d9e5f; color:white; font-weight:600;">
+                Оформить заказ
+            </a>
+        </div>
+    </div>
+
 {% else %}
-    <div class="alert alert-info">Корзина пуста</div>
-    <a href="{% url 'catalog' %}" class="btn btn-primary">Вернуться в каталог</a>
+    <div class="text-center py-5">
+        <i class="bi bi-bag text-muted" style="font-size:64px; opacity:.3; display:block; margin-bottom:16px;"></i>
+        <p style="color:#99a2ad; font-size:16px; margin-bottom:20px;">Корзина пуста</p>
+        <a href="{% url 'catalog' %}" class="btn-vk" style="display:inline-block; padding:12px 32px; border-radius:10px;">
+            Перейти в каталог
+        </a>
+    </div>
 {% endif %}
 {% endblock %}

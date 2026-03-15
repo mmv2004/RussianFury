@@ -114,6 +114,10 @@ CSRF_TRUSTED_ORIGINS = [
     'https://*.vk.com',
     'https://*.vk-apps.com',
     'https://*.ngrok-free.app',
+    'https://*.ngrok-free.dev',
+    'https://*.ngrok.io',
+    'https://*.ngrok.app',
     'https://*.replit.dev',
     'http://localhost:8000',
+    'http://127.0.0.1:8000',
 ]

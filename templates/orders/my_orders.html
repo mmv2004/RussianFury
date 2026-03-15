@@ -1,45 +1,45 @@
 {% extends 'base/base.html' %}
-
-{% block title %}Мои заказы - VK Shop{% endblock %}
+{% block title %}Мои заказы — VK Shop{% endblock %}
 
 {% block content %}
-<h1 class="mb-4">Мои заказы</h1>
+<h1 class="fw-bold mb-3" style="font-size:20px;">Мои заказы</h1>
 
 {% if error %}
-    <div class="alert alert-danger">{{ error }}</div>
-{% elif orders %}
-    <div class="table-responsive">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>№</th>
-                    <th>Дата</th>
-                    <th>Статус</th>
-                    <th>Сумма</th>
-                    <th>Действие</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for order in orders %}
-                    <tr>
-                        <td>#{{ order.id }}</td>
-                        <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
-                        <td>
-                            <span class="badge bg-info">{{ order.get_status_display }}</span>
-                        </td>
-                        <td>{{ order.total }} ₽</td>
-                        <td>
-                            <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-primary">
-                                Подробнее
-                            </a>
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div class="text-center py-5" data-auth-error>
+        <i class="bi bi-lock" style="font-size:56px; opacity:.3; display:block; margin-bottom:16px;"></i>
+        <p style="color:#99a2ad; font-size:15px;">{{ error }}</p>
+        <p style="font-size:13px; color:#bbb;">Откройте приложение через ВКонтакте</p>
     </div>
+{% elif orders %}
+    {% for order in orders %}
+    <div class="vk-card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <div style="font-weight:700; font-size:16px;">Заказ #{{ order.id }}</div>
+                    <div style="font-size:12px; color:#99a2ad;">{{ order.created_at|date:"d.m.Y, H:i" }}</div>
+                </div>
+                <span class="status-badge {% if order.status == 'new' %}status-new{% elif order.status == 'paid' or order.status == 'completed' %}status-paid{% elif order.status == 'cancelled' %}status-cancelled{% else %}status-process{% endif %}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
+            <div class="divider"></div>
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="price-tag-sm">{{ order.total }} ₽</span>
+                <a href="{% url 'order_detail' order.id %}" class="btn btn-vk-outline btn-sm">
+                    Подробнее
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
 {% else %}
-    <div class="alert alert-info">У вас нет заказов</div>
-    <a href="{% url 'catalog' %}" class="btn btn-primary">В каталог</a>
+    <div class="text-center py-5">
+        <i class="bi bi-receipt text-muted" style="font-size:64px; opacity:.3; display:block; margin-bottom:16px;"></i>
+        <p style="color:#99a2ad; font-size:16px; margin-bottom:20px;">Заказов пока нет</p>
+        <a href="{% url 'catalog' %}" class="btn-vk" style="display:inline-block; padding:12px 32px; border-radius:10px;">
+            Перейти в каталог
+        </a>
+    </div>
 {% endif %}
 {% endblock %}

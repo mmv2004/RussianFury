@@ -1,10 +1,12 @@
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
+from django.views.decorators.csrf import csrf_exempt
 from .models import VKUser, AdminUser
 import json
 
 
+@csrf_exempt
 @require_http_methods(["POST"])
 def vk_login(request):
     """VK Bridge вернёт данные пользователя"""

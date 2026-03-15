@@ -2,119 +2,317 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{% block title %}VK Shop{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
     <style>
-        body { background-color: #f5f5f5; }
-        .navbar { background-color: #4a76a8; }
-        .navbar a { color: white !important; }
-        .card { box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        img { max-width: 100%; height: auto; }
+        * { box-sizing: border-box; }
+
+        body {
+            background: #f0f2f5;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            padding-bottom: 70px;
+            color: #1c1c1e;
+        }
+
+        /* ── Шапка ───────────────────────────────────────── */
+        .app-header {
+            background: linear-gradient(135deg, #5181b8 0%, #4a76a8 100%);
+            color: white;
+            padding: 14px 16px 14px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(74,118,168,.35);
+        }
+        .app-header .brand {
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: -.3px;
+        }
+        .app-header .user-badge {
+            font-size: 13px;
+            opacity: .85;
+        }
+
+        /* ── Нижняя навигация ────────────────────────────── */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: white;
+            border-top: 1px solid #e8ecef;
+            display: flex;
+            z-index: 200;
+            box-shadow: 0 -2px 12px rgba(0,0,0,.08);
+        }
+        .bottom-nav a {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 4px 6px;
+            color: #99a2ad;
+            text-decoration: none;
+            font-size: 10px;
+            gap: 3px;
+            transition: color .15s;
+        }
+        .bottom-nav a i { font-size: 22px; }
+        .bottom-nav a.active { color: #5181b8; }
+        .bottom-nav a:hover { color: #5181b8; }
+        .bottom-nav .cart-badge {
+            position: relative;
+        }
+        .bottom-nav .badge-dot {
+            position: absolute;
+            top: -2px; right: -6px;
+            background: #e64646;
+            color: white;
+            font-size: 9px;
+            min-width: 16px;
+            height: 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            padding: 0 3px;
+        }
+
+        /* ── Контент ─────────────────────────────────────── */
+        .page-content {
+            padding: 16px;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        /* ── Карточки ────────────────────────────────────── */
+        .vk-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.08);
+            overflow: hidden;
+            border: none;
+            margin-bottom: 12px;
+        }
+        .vk-card .card-body { padding: 16px; }
+        .vk-card .card-header {
+            background: white;
+            border-bottom: 1px solid #f0f2f5;
+            padding: 14px 16px 12px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        /* ── Кнопки ──────────────────────────────────────── */
+        .btn-vk {
+            background: #5181b8;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-weight: 600;
+            font-size: 15px;
+            width: 100%;
+            transition: background .15s, transform .1s;
+        }
+        .btn-vk:hover, .btn-vk:active { background: #4a76a8; color: white; }
+        .btn-vk:active { transform: scale(.98); }
+
+        .btn-vk-outline {
+            background: transparent;
+            color: #5181b8;
+            border: 1.5px solid #5181b8;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .btn-vk-outline:hover { background: #f0f4fa; color: #5181b8; }
+
+        .btn-success {
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-weight: 600;
+        }
+        .btn-danger {
+            border-radius: 8px;
+        }
+
+        /* ── Форма ───────────────────────────────────────── */
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1.5px solid #e8ecef;
+            padding: 10px 14px;
+            font-size: 15px;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #5181b8;
+            box-shadow: 0 0 0 3px rgba(81,129,184,.15);
+        }
+        .form-label { font-weight: 500; font-size: 14px; color: #666; }
+
+        /* ── Бейджи статуса ──────────────────────────────── */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-new      { background: #e8f4fd; color: #1a75bb; }
+        .status-paid     { background: #e8f9f0; color: #2d9e5f; }
+        .status-process  { background: #fff4e0; color: #e07b00; }
+        .status-done     { background: #e8f9f0; color: #2d9e5f; }
+        .status-cancelled{ background: #fde8e8; color: #d93025; }
+
+        /* ── Алерты ──────────────────────────────────────── */
+        .alert {
+            border-radius: 12px;
+            border: none;
+            padding: 14px 16px;
+        }
+        .alert-danger  { background: #fde8e8; color: #b71c1c; }
+        .alert-info    { background: #e8f4fd; color: #1a5276; }
+        .alert-success { background: #e8f9f0; color: #1a5e38; }
+        .alert-warning { background: #fff8e1; color: #7d5700; }
+
+        /* ── Прочее ──────────────────────────────────────── */
+        .price-tag {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d9e5f;
+        }
+        .price-tag-sm {
+            font-size: 15px;
+            font-weight: 700;
+            color: #2d9e5f;
+        }
+        .text-vk { color: #5181b8; }
+        .divider { height: 1px; background: #f0f2f5; margin: 12px 0; }
+
+        .product-img-placeholder {
+            background: linear-gradient(135deg, #e8ecef 0%, #d5dde8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #99a2ad;
+            font-size: 13px;
+        }
+
+        .skeleton { animation: skeleton-loading 1s linear infinite alternate; }
+        @keyframes skeleton-loading {
+            0%  { background: #f0f2f5; }
+            100%{ background: #e0e4e8; }
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg">
-        <div class="container">
-            <a class="navbar-brand" href="/">VK Shop</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li><a class="nav-link" href="/">Каталог</a></li>
-                    <li><a class="nav-link" href="/orders/cart/">Корзина</a></li>
-                    <li><a class="nav-link" href="/orders/my-orders/">Мои заказы</a></li>
-                    <li><a class="nav-link" href="/accounts/profile/">Профиль</a></li>
-                </ul>
-            </div>
-        </div>
-    </nav>
 
-    <div class="container mt-4">
-        {% if messages %}
+    <!-- Шапка -->
+    <header class="app-header d-flex justify-content-between align-items-center">
+        <span class="brand">🛍 VK Shop</span>
+        <span class="user-badge" id="vk-user-name"></span>
+    </header>
+
+    <!-- Уведомления -->
+    {% if messages %}
+        <div class="page-content pb-0">
             {% for message in messages %}
                 <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
                     {{ message }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             {% endfor %}
-        {% endif %}
+        </div>
+    {% endif %}
 
+    <!-- Контент страницы -->
+    <main class="page-content">
         {% block content %}{% endblock %}
-    </div>
+    </main>
 
-    <footer class="mt-5 mb-3 text-center text-muted">
-        <p>&copy; 2024 VK Shop. Все права защищены.</p>
-    </footer>
+    <!-- Нижняя навигация -->
+    <nav class="bottom-nav">
+        <a href="{% url 'catalog' %}" {% if request.resolver_match.url_name == 'catalog' or request.resolver_match.url_name == 'index' %}class="active"{% endif %}>
+            <i class="bi bi-grid-3x3-gap"></i>
+            Каталог
+        </a>
+        <a href="/orders/cart/" {% if request.resolver_match.url_name == 'cart' %}class="active"{% endif %}>
+            <span class="cart-badge">
+                <i class="bi bi-bag"></i>
+            </span>
+            Корзина
+        </a>
+        <a href="/orders/my-orders/" {% if request.resolver_match.url_name == 'my_orders' %}class="active"{% endif %}>
+            <i class="bi bi-receipt"></i>
+            Заказы
+        </a>
+        <a href="/accounts/profile/" {% if request.resolver_match.url_name == 'profile' %}class="active"{% endif %}>
+            <i class="bi bi-person-circle"></i>
+            Профиль
+        </a>
+    </nav>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- VK Bridge -->
     <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
     <script>
-        // Инициализация VK Bridge
         vkBridge.send('VKWebAppInit');
 
-        // Получаем данные пользователя при старте
-        vkBridge.send('VKWebAppGetUserInfo').then(data => {
-            // Сохраняем VK ID в сессии через AJAX
+        vkBridge.send('VKWebAppGetUserInfo').then(function(data) {
             fetch('/accounts/login/', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': '{{ csrf_token }}'
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     vk_id: data.id,
                     first_name: data.first_name,
                     last_name: data.last_name,
                     avatar_url: data.photo_200
                 })
-            }).then(r => r.json()).then(resp => {
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(resp) {
                 if (resp.success) {
-                    // Сохраняем vk_id для использования в формах
                     window.currentVkId = resp.vk_id;
-                    document.querySelectorAll('input[name="vk_id"]').forEach(el => {
-                        el.value = resp.vk_id;
-                    });
-                    // Показываем имя пользователя в навбаре
-                    const userEl = document.getElementById('vk-user-name');
-                    if (userEl) userEl.textContent = resp.name;
+                    var nameEl = document.getElementById('vk-user-name');
+                    if (nameEl) nameEl.textContent = resp.name;
+
+                    // Если страница показывает ошибку авторизации — перезагрузить
+                    var authErr = document.querySelector('[data-auth-error]');
+                    if (authErr) {
+                        setTimeout(function() { location.reload(); }, 300);
+                    }
                 }
-            }).catch(err => {
-                console.log('VK Login skipped (не в VK):', err.message);
-            });
-        }).catch(err => {
-            console.log('VK Bridge недоступен (не в VK):', err.message);
+            })
+            .catch(function(err) { console.log('Login error:', err); });
+        }).catch(function(err) {
+            console.log('VK Bridge недоступен:', err.message);
         });
 
-        // Функция оплаты через VK Pay
         function payWithVKPay(orderId, amountRub) {
-            const amountKopecks = Math.round(amountRub * 100); // Передаём в копейках
+            var amountKopecks = Math.round(amountRub * 100);
             vkBridge.send('VKWebAppOpenPayForm', {
-                app_id: parseInt('{{ vk_app_id|default:"" }}' || '0'),
+                app_id: parseInt('{{ vk_app_id|default:"0" }}'),
                 action: 'pay-to-service',
                 params: {
                     amount: amountKopecks,
                     description: 'Оплата заказа #' + orderId,
                     data: JSON.stringify({ order_id: orderId })
                 }
-            }).then(result => {
+            }).then(function(result) {
                 if (result.status) {
-                    // Уведомляем бэкенд об успешной оплате
                     fetch('/orders/payment/success/', {
                         method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || ''
-                        },
+                        headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ order_id: orderId, status: 'paid' })
-                    }).then(() => window.location.reload());
+                    }).then(function() { location.reload(); });
                 }
-            }).catch(err => {
-                console.error('Ошибка VK Pay:', err);
-                alert('Ошибка оплаты: ' + err.error_data?.error_reason || err.message);
+            }).catch(function(err) {
+                alert('Ошибка оплаты: ' + (err.error_data && err.error_data.error_reason || err.message));
             });
         }
     </script>

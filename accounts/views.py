@@ -6,24 +6,27 @@ from .models import VKUser, AdminUser
 import json
 
 
-def get_current_vk_id(request):
-    """Получить vk_id из сессии или cookie (оба варианта на случай iframe)"""
-    return request.session.get('vk_id') or request.COOKIES.get('vk_id')
+def _get_user_role(vk_user):
+    """Возвращает роль пользователя или None, если он не admin-пользователь."""
+    try:
+        admin_profile = vk_user.admin_profile
+        if admin_profile.is_active:
+            return admin_profile.role
+    except AdminUser.DoesNotExist:
+        pass
+    return None
 
 
 @csrf_exempt
 @require_http_methods(["POST"])
 def vk_login(request):
-    """VK Bridge вернёт данные пользователя — сохраняем в сессию и cookie"""
+    """VK Bridge вернёт данные пользователя"""
     try:
         data = json.loads(request.body)
         vk_id = data.get('vk_id')
         first_name = data.get('first_name', '')
         last_name = data.get('last_name', '')
         avatar_url = data.get('avatar_url', '')
-
-        if not vk_id:
-            return JsonResponse({'success': False, 'error': 'vk_id is required'}, status=400)
 
         user, created = VKUser.objects.get_or_create(
             vk_id=vk_id,
@@ -33,45 +36,67 @@ def vk_login(request):
                 'avatar_url': avatar_url,
             }
         )
+
         if not created:
             user.first_name = first_name
             user.last_name = last_name
             user.avatar_url = avatar_url
             user.save()
 
+        role = _get_user_role(user)
+
         request.session['vk_id'] = vk_id
         request.session['user_name'] = user.full_name
-        request.session.modified = True
+        request.session['user_role'] = role  # None для обычного клиента
 
-        response = JsonResponse({
+        return JsonResponse({
             'success': True,
             'user_id': user.id,
             'vk_id': vk_id,
             'name': user.full_name,
+            'role': role,  # 'admin', 'manager', 'logist' или null
         })
-        # Ставим cookie с SameSite=None чтобы работало в iframe VK
-        response.set_cookie(
-            'vk_id',
-            str(vk_id),
-            max_age=86400 * 30,
-            samesite='None',
-            secure=True,
-            httponly=False,
-        )
-        return response
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=400)
 
 
+@require_http_methods(["GET"])
+def me_view(request):
+    """
+    Возвращает данные текущей сессии.
+    Фронтенд проверяет этот эндпоинт перед тем, как запускать VK Bridge login,
+    чтобы не делать повторный POST /accounts/login/ при каждом переходе по страницам.
+
+    needs_profile=True означает: сессия есть, но имя пустое (пользователь
+    авторизован через параметры URL, а VK Bridge ещё не вызывался).
+    В этом случае JS вызовет _doVkLogin() один раз, чтобы обновить имя.
+    """
+    vk_id = request.session.get('vk_id')
+    if not vk_id:
+        return JsonResponse({'authenticated': False})
+
+    name = request.session.get('user_name', '')
+    return JsonResponse({
+        'authenticated': True,
+        'vk_id': vk_id,
+        'name': name,
+        'role': request.session.get('user_role'),
+        'needs_profile': not name,  # True, если имя ещё не получено от VK Bridge
+    })
+
+
 def logout_view(request):
-    request.session.flush()
-    response = redirect('catalog')
-    response.delete_cookie('vk_id')
-    return response
+    if 'vk_id' in request.session:
+        del request.session['vk_id']
+    if 'user_name' in request.session:
+        del request.session['user_name']
+    if 'user_role' in request.session:
+        del request.session['user_role']
+    return redirect('catalog')
 
 
 def profile_view(request):
-    vk_id = get_current_vk_id(request)
+    vk_id = request.session.get('vk_id')
     if not vk_id:
         return render(request, 'accounts/profile.html', {'error': 'Требуется авторизация'})
 

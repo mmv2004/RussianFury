@@ -61,7 +61,7 @@ ngrok делает твой локальный сервер доступным �
 4. Выполни в терминале один раз:
 
 ```bash
-ngrok config add-authtoken ТВОЙ_ТОКЕН
+C:\Users\WM\Desktop\ngrok.exe config add-authtoken 3AtedFgMUoY01eHQdomhk5IZ0eI_6YRM2rT4N7BHumPscw64U
 ```
 
 ### Шаг 2. Настройка VK (один раз)

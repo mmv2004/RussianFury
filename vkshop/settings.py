@@ -34,6 +34,9 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     # XFrameOptionsMiddleware убран — VK Mini App грузится внутри iframe vk.com
+    # Авторизация через параметры запуска VK (vk_user_id в URL).
+    # Решает проблему Chrome/Edge, где кросс-сайтовые куки vk.com блокируются.
+    # 'vkshop.vk_middleware.VKLaunchParamsMiddleware',
 ]
 
 ROOT_URLCONF = 'vkshop.urls'
@@ -105,24 +108,21 @@ BEQUEST_DUTY_RATE = config('BEQUEST_DUTY_RATE', default=0.20, cast=float)
 EXCHANGE_RATE_USD = config('EXCHANGE_RATE_USD', default=100.0, cast=float)
 EXCHANGE_RATE_EUR = config('EXCHANGE_RATE_EUR', default=110.0, cast=float)
 
-# SameSite=None нужен чтобы браузер слал cookie внутри iframe VK
+# Для работы в iframe VK Mini App: куки должны иметь SameSite=None и Secure=True.
+# Без этого Chrome / Edge блокируют сессионные куки при кросс-сайтовом запросе.
+# В разработке через ngrok (https) это тоже работает, т.к. ngrok — это HTTPS.
 SESSION_COOKIE_SAMESITE = 'None'
 SESSION_COOKIE_SECURE = True
+
 CSRF_COOKIE_SAMESITE = 'None'
 CSRF_COOKIE_SECURE = True
+
 SECURE_SSL_REDIRECT = False
-# ngrok проксирует HTTPS → Django видит его как HTTP
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Доверяем CSRF запросам из VK (для VK Bridge fetch запросов)
 CSRF_TRUSTED_ORIGINS = [
     'https://*.vk.com',
     'https://*.vk-apps.com',
-    'https://*.ngrok-free.app',
-    'https://*.ngrok-free.dev',
-    'https://*.ngrok.io',
-    'https://*.ngrok.app',
-    'https://*.replit.dev',
     'http://localhost:8000',
     'http://127.0.0.1:8000',
 ]

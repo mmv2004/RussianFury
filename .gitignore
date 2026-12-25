@@ -4,3 +4,14 @@
 /venv/
 .env
 db.sqlite3
+# Local configuration and generated files
+.env.*
+!.env.example
+*.log
+*.sqlite3
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+dist/

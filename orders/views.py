@@ -1,3 +1,5 @@
+from django.db.models import F
+from django.db import transaction
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import csrf_exempt
@@ -42,21 +44,25 @@ def cart_view(request):
 @require_http_methods(["POST"])
 def add_to_cart(request, product_id):
     product = get_object_or_404(Product, id=product_id, is_active=True)
+    try:
+        quantity = int(request.POST.get('quantity', 1))
+    except (ValueError, TypeError):
+        quantity = 0
+    if not 1 <= quantity <= 100:
+        return JsonResponse({'error': 'Количество должно быть от 1 до 100'}, status=400)
+
     cart = get_or_create_cart(request)
-    
-    quantity = int(request.POST.get('quantity', 1))
-    quantity = max(1, min(quantity, 100))
-    
-    cart_item, created = CartItem.objects.get_or_create(
-        cart=cart,
-        product=product,
-        defaults={'quantity': quantity}
-    )
-    
-    if not created:
-        cart_item.quantity += quantity
-        cart_item.save()
-    
+    with transaction.atomic():
+        item, created = CartItem.objects.get_or_create(
+            cart=cart, product=product, defaults={'quantity': quantity}
+        )
+        if not created:
+            changed = CartItem.objects.filter(
+                pk=item.pk, quantity__lte=100 - quantity
+            ).update(quantity=F('quantity') + quantity)
+            if not changed:
+                return JsonResponse({'error': 'В корзине допускается до 100 единиц товара'}, status=400)
+
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         return JsonResponse({'success': True, 'cart_count': cart.items.count()})
     
